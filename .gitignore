@@ -1,0 +1,10 @@
+# Secrets: never commit
+*-token.json
+secure-connect-*.zip
+.env
+
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.DS_Store

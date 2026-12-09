@@ -1,61 +1,54 @@
 # Lagos Air Quality Monitoring System
 
-The **Lagos Air Quality Monitoring System** is a Python application that retrieves and visualizes air quality data from the Astra database or a local CSV file. The application includes a graphical user interface (GUI) to interactively select and display different plots based on user preferences.
+A Python desktop app for exploring hourly air-quality readings for Lagos. It pulls the data from a cloud Cassandra database (DataStax Astra DB), falls back to a local CSV if the database can't be reached, and lets you chart any pollutant or weather variable by year through a Tkinter interface.
 
-## Table of Contents
+## Features
 
-- [Installation](#installation)
-- [Usage](#usage)
-- [Functionality](#functionality)
-- [Dependencies](#dependencies)
-- [License](#license)
+- **Cloud data source with a fallback:** reads the `lagairdf` table from Astra DB through the Cassandra driver. If the connection fails, it loads the bundled [`lagairdf.csv`](lagairdf.csv) instead, so the app works offline.
+- **Interactive charts:** choose a year, a variable and a chart type (time series, scatter or box plot) and redraw on demand.
+- **Summary statistics:** shows count, mean, standard deviation, min/max and quartiles for the selected variable and year.
 
-## Installation
+## Data
 
-1. Clone the repository:
+Hourly measurements with a start and end timestamp per reading:
 
-git clone https://github.com/yourusername/your-repo.git
+| Group | Variables |
+| :--- | :--- |
+| Particulates | `PM2.5`, `PM10` |
+| Gases | `NO`, `NO2`, `Nox`, `NH3`, `SO2`, `CO`, `Ozone` |
+| Volatile organics | `Benzene`, `Toluene`, `Xylene` |
+| Weather | `Temp`, `RH` (humidity), `WS`/`WD` (wind speed and direction), `SR` (solar radiation), `BP` (pressure), `VWS`, `RF` (rainfall), `AT` |
 
+- [`lagairdf.csv`](lagairdf.csv): the cleaned dataset the app uses.
+- [`Lag_Air_Data.csv`](Lag_Air_Data.csv): the raw source extract, starting in 2016.
 
+## Run it
 
-2. Install the required libraries:
-pip install pandas matplotlib cassandra-driver tkinter
+```bash
+pip install -r requirements.txt     # Tkinter ships with most Python installs
+python lag_air_monitor.py
+```
 
+Without database credentials, the app prints a connection error and continues with the local CSV.
 
+### Optional: connect to your own Astra DB
 
-3. Place the `secure-connect-dcbdms-lag.zip` and `DCBDMS_LAG-token.json` files in the same directory as the script.
+1. Create an Astra DB database with a keyspace `dcbdms_keyspace` and load the data into a table `lagairdf`.
+2. Download the database's secure connect bundle as `secure-connect-dcbdms-lag.zip`.
+3. Generate an application token and save it as `DCBDMS_LAG-token.json` with the fields `clientId`, `secret` and `token`.
 
-## Usage
+Both files are git-ignored. Never commit them.
 
-Run the script by executing:
-python lagos_air_quality_monitoring.py
+## Project structure
 
+```text
+├── lag_air_monitor.py                 # The app: data loading, Tkinter GUI, plotting
+├── lag_air_monitor.ipynb              # Notebook version of the app
+├── lago air monitoring system.ipynb   # Annotated walkthrough of the GUI code
+├── lagairdf.csv / Lag_Air_Data.csv    # Cleaned and raw data
+└── requirements.txt
+```
 
+## Stack
 
-
-The GUI will open, allowing you to select different parameters and plot types to visualize air quality data.
-
-## Functionality
-
-The application performs the following tasks:
-
-1. Retrieves data from the Astra database using the Cassandra driver.
-2. If Astra retrieval fails, falls back to reading data from a local CSV file.
-3. Displays a GUI for user interaction:
-   - Select a year, attribute, and plot type.
-   - Generates plots based on user selections: Time Series, Scatter Plot, or Box Plot.
-   - Displays summary statistics for the selected attribute.
-
-## Dependencies
-
-The application relies on the following libraries:
-
-- `pandas`: Data manipulation and analysis.
-- `matplotlib`: Plotting and visualization.
-- `cassandra-driver`: Cassandra database interaction.
-- `tkinter`: GUI framework for creating the graphical interface.
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
-
+Python · pandas · Matplotlib · Tkinter · Apache Cassandra (DataStax Astra DB)
